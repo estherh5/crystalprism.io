@@ -234,6 +234,10 @@ a:focus, button:focus {
   font-size: 10px;
 }
 
+.post-info a {
+  display: block;
+}
+
 @media only screen and (min-width: 400px) {
   #post-area {
     max-width: 380px;

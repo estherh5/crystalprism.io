@@ -157,7 +157,7 @@ stmts.push({
 });
 
 stmts.push({
-  sql: 'INSERT INTO patient_members (patient_id, user_id, role, wearable_digest_opt_in) VALUES (?, ?, ?, 0)',
+  sql: 'INSERT INTO patient_members (patient_id, user_id, role) VALUES (?, ?, ?)',
   args: [PATIENT.id, USER.id, 'owner'],
 });
 
@@ -539,10 +539,8 @@ for (const t of ['fhir_connections', 'calendar_connections']) {
 {
   const { rows } = await db.execute('SELECT COUNT(*) AS n FROM wearable_deviations');
   if (Number(rows[0].n) !== 0) throw new Error('wearable_deviations must be empty — a stored row is an outbound email');
-  const { rows: optIn } = await db.execute(
-    'SELECT COUNT(*) AS n FROM patient_members WHERE wearable_digest_opt_in <> 0',
-  );
-  if (Number(optIn[0].n) !== 0) throw new Error('nobody may be opted into the wearable digest in a demo');
-  console.log('  wearable_deviations: 0, digest opt-ins: 0 (no mail guard OK)');
+  // patient_members.wearable_digest_opt_in was dropped in vitals' 0036; the
+  // digest it gated is retired, so there is no opt-in left to guard.
+  console.log('  wearable_deviations: 0 (no mail guard OK)');
 }
 console.log(`seeded ${url}`);

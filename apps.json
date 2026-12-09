@@ -176,6 +176,14 @@
     "status": "live"
   },
   {
+    "key": "diversion",
+    "name": "Diversion",
+    "url": "https://diversion.crystalprism.io/",
+    "icon": "https://crystalprism.io/images/diversion-icon.png",
+    "tagline": "What's new on your services, and in theaters.",
+    "status": "live"
+  },
+  {
     "key": "timespace",
     "name": "Timespace",
     "url": "https://timespace.crystalprism.io/",

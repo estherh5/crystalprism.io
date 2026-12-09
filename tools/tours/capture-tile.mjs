@@ -254,6 +254,15 @@ const APPS = {
     extraClaims: { 'checkedAt:pigeonhole': Date.now(), signedInAt: Date.now(), ringCheckedAt: Date.now() },
     cssWidth: 1100,
   },
+  diversion: {
+    // Minting runs against the real checkout's next-auth (read-only); the SERVER is a production build
+    // in NEXT_DIST_DIR=.next-demo against /tmp/diversion-demo.db (see the diversion block in README.md).
+    // ADMIN_EMAIL must equal demo@example.test. All three claims keep session reads local.
+    dir: 'Developer/diversion', appPort: 3079, proxyPort: 3080,
+    userId: 'demo-user-diversion', email: 'demo@example.test', route: '/', wait: '.case',
+    extraClaims: { 'checkedAt:diversion': Date.now(), signedInAt: Date.now(), ringCheckedAt: Date.now() },
+    cssWidth: 1440,
+  },
 };
 
 const name = process.argv[2];

@@ -599,6 +599,36 @@ the next as Done (both are the suggested cubby), then opens the Research shelf a
 summary. It never taps an app cubby, which would open another Crystal Prism app in a new tab. Delete the
 copy when done.
 
+### diversion
+
+**Every person is invented** (the one demo user, their services, holds, watches, ratings, lists, hidden
+titles and saved view). The only rows not made up are the shared CATALOG (titles, attrs, services,
+availability, theaters, runs, seasons, episodes): public TMDB and IMDb data that `seeds/diversion.mjs`
+copies read-only from a local Diversion verify DB (`CATALOG_DB`), so posters and arrivals are real. It
+copies no users, lists, watches, ratings, invites, imports or feedback from it, and it refuses anything
+but a `file:` DATABASE_URL. Never point the server at production: Diversion's `.env.local` holds the
+production Turso URL and TMDB key, so every variable below is set in the shell (a shell value beats
+`.env.local`; the empty ones switch Google sign-in, the ring check and TMDB off). The build goes to its
+own dist dir so the checkout's `.next` is untouched, and never run `lib/email.ts` from a scratch script.
+Re-run the seed before every take (the tour holds, marks seen and hides three titles).
+
+```sh
+cd ~/Developer/diversion
+export DATABASE_URL="file:/tmp/diversion-demo.db" DATABASE_AUTH_TOKEN= TURSO_AUTH_TOKEN=
+export AUTH_SECRET="$(openssl rand -base64 32)" ADMIN_EMAIL=demo@example.test AUTH_TRUST_HOST=true
+export AUTH_GOOGLE_ID= AUTH_GOOGLE_SECRET= RING_SERVICE_SECRET= APP_URL=http://localhost:3079 TMDB_API_KEY=
+export NEXT_DIST_DIR=.next-demo
+node scripts/migrate.mjs
+(cd ~/Developer/crystalprism.io/tools/tours && CATALOG_DB=~/Developer/diversion/.verify.db-review node seeds/diversion.mjs)
+npx next build
+(npx next start -p 3079 & ~/.claude/hooks/dev-servers.sh track $!)
+```
+
+Keep that shell for `capture-tile.mjs diversion` and `run.mjs diversion`. The tile is the Streaming wall
+with the counter beside it. The tour flips Streaming to Theaters and back, turns the "Based on a book"
+chip on and off, holds the first case, marks the second seen, hides the third and taps Undo, opens the
+second case's title page, then History. Delete `.next-demo` and `/tmp/diversion-demo.db` when done.
+
 ### then
 
 ```sh

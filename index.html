@@ -37,6 +37,45 @@
     <div id="project-modal-body" class="modal-body">
       <button type="button" id="project-close" class="close hidden" aria-label="Close">&times;</button>
 
+      <!-- Diversion overview -->
+      <div id="diversion-overview" class="project-overview">
+        <a class="modal-project-title" href="https://diversion.crystalprism.io/">
+          <img class="project-icon-large" src="images/diversion-icon.png" loading="lazy" decoding="async" alt="">
+          <h2>Diversion</h2>
+        </a>
+        <!-- Diversion repo -->
+        <a class="github-repo" href="https://github.com/estherh5/diversion/tree/main/" rel="noopener noreferrer"
+          target="_blank">
+          <i class="small-icon fab fa-github"></i>
+          <text>GitHub Repository: Dec 2026 - Present</text>
+        </a>
+        <!-- Diversion skills -->
+        <div class="project-skills">
+          <div class="skill"><i class="small-icon devicon-typescript-plain"></i><text class="text-small">&nbsp;TypeScript</text></div>
+          <div class="skill"><i class="small-icon fab fa-react"></i><text class="text-small">&nbsp;React</text></div>
+          <div class="skill"><i class="small-icon fas fa-server"></i><text class="text-small">&nbsp;Next.js</text></div>
+          <div class="skill"><i class="small-icon fas fa-database"></i><text class="text-small">&nbsp;Turso (libSQL)</text></div>
+          <div class="skill"><i class="small-icon fas fa-film"></i><text class="text-small">&nbsp;TMDB API</text></div>
+          <div class="skill"><i class="small-icon fab fa-css3"></i><text class="text-small">&nbsp;CSS</text></div>
+          <div class="skill"><i class="small-icon fab fa-html5"></i><text class="text-small">&nbsp;HTML5</text></div>
+        </div>
+        <!-- Diversion video -->
+        <div class="video-container" data-project="diversion">
+          <video id="diversion-video" type="video/mp4" preload="none" data-project="diversion"></video>
+          <i id="diversion-control" class="fas fa-play"></i>
+        </div>
+        <!-- Diversion description -->
+        <text>
+          <a href="https://diversion.crystalprism.io/">Diversion</a> shows what is new on the streaming services I
+          actually have, plus what is in theaters now and soon. Each night a job compares every service&rsquo;s catalog
+          with the night before, so the wall lists real arrivals grouped by day, with a line on each case saying why it
+          is there. I filter it my way (original language, cast, film location, based on a book, genre, year, rating)
+          and save the combinations as named views. A title can be held to watch, marked seen with a date and stars, or
+          hidden with undo. Lists, a History of everything I have watched, and imports from JustWatch and Pigeonhole
+          keep the record. It is invite-only.
+        </text>
+      </div>
+
       <!-- Pigeonhole overview -->
       <div id="pigeonhole-overview" class="project-overview">
         <a class="modal-project-title" href="https://pigeonhole.crystalprism.io/">
@@ -2356,6 +2395,18 @@
       <!-- Projects page -->
       <div id="projects-page" class="page hidden fade" inert>
         <ul id="projects-list">
+          <!-- Diversion image and icon -->
+          <li>
+            <button type="button" class="project-listing" data-project="diversion" data-displayed="false">
+              <img class="project-image" src="images/diversion.png" loading="lazy" decoding="async" alt="">
+              <span class="project-overlay">
+                <span class="project-preview">
+                  <img class="project-icon" src="images/diversion-icon.png" loading="lazy" decoding="async" alt="">
+                </span>
+              </span>
+              <span class="project-title">Diversion</span>
+            </button>
+          </li>
           <!-- Pigeonhole image and icon -->
           <li>
             <button type="button" class="project-listing" data-project="pigeonhole" data-displayed="false">

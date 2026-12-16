@@ -294,5 +294,13 @@
     "icon": "https://crystalprism.io/images/robey-icon.png",
     "tagline": "A control panel for a desk robot companion.",
     "status": "hidden"
+  },
+  {
+    "key": "hubbub",
+    "name": "Hubbub",
+    "url": "https://hubbub.crystalprism.io/",
+    "icon": "https://crystalprism.io/images/hubbub-icon.png",
+    "tagline": "Life goals for the people you look after.",
+    "status": "hidden"
   }
 ]

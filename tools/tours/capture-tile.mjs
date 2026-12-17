@@ -263,6 +263,14 @@ const APPS = {
     extraClaims: { 'checkedAt:diversion': Date.now(), signedInAt: Date.now(), ringCheckedAt: Date.now() },
     cssWidth: 1440,
   },
+  hubbub: {
+    // Minting runs against the real checkout's next-auth (read-only); the SERVER runs from a COPY
+    // (see the hubbub block in README.md). ADMIN_EMAIL must equal demo@crystalprism.io.
+    dir: 'Developer/hubbub', appPort: 3528, proxyPort: 3529,
+    userId: 'demo@crystalprism.io', route: '/today', wait: '.gl-title',
+    extraClaims: { 'checkedAt:hubbub': Date.now(), signedInAt: Date.now(), ringCheckedAt: Date.now() },
+    cssWidth: 1100,
+  },
 };
 
 const name = process.argv[2];

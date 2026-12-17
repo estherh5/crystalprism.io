@@ -37,6 +37,42 @@
     <div id="project-modal-body" class="modal-body">
       <button type="button" id="project-close" class="close hidden" aria-label="Close">&times;</button>
 
+      <!-- Hubbub overview -->
+      <div id="hubbub-overview" class="project-overview">
+        <a class="modal-project-title" href="https://hubbub.crystalprism.io/">
+          <img class="project-icon-large" src="images/hubbub-icon.png" loading="lazy" decoding="async" alt="">
+          <h2>Hubbub</h2>
+        </a>
+        <!-- Hubbub repo -->
+        <a class="github-repo" href="https://github.com/estherh5/hubbub/tree/main/" rel="noopener noreferrer"
+          target="_blank">
+          <i class="small-icon fab fa-github"></i>
+          <text>GitHub Repository: Dec 2026 - Present</text>
+        </a>
+        <!-- Hubbub skills -->
+        <div class="project-skills">
+          <div class="skill"><i class="small-icon devicon-typescript-plain"></i><text class="text-small">&nbsp;TypeScript</text></div>
+          <div class="skill"><i class="small-icon fab fa-react"></i><text class="text-small">&nbsp;React</text></div>
+          <div class="skill"><i class="small-icon fas fa-server"></i><text class="text-small">&nbsp;Next.js</text></div>
+          <div class="skill"><i class="small-icon fas fa-database"></i><text class="text-small">&nbsp;Turso (libSQL)</text></div>
+          <div class="skill"><i class="small-icon fas fa-robot"></i><text class="text-small">&nbsp;Claude API</text></div>
+          <div class="skill"><i class="small-icon fab fa-css3"></i><text class="text-small">&nbsp;CSS</text></div>
+          <div class="skill"><i class="small-icon fab fa-html5"></i><text class="text-small">&nbsp;HTML5</text></div>
+        </div>
+        <!-- Hubbub video -->
+        <div class="video-container" data-project="hubbub">
+          <video id="hubbub-video" type="video/mp4" preload="none" data-project="hubbub"></video>
+          <i id="hubbub-control" class="fas fa-play"></i>
+        </div>
+        <!-- Hubbub description -->
+        <text>
+          <a href="https://hubbub.crystalprism.io/">Hubbub</a> keeps the life goals of the people I look after, each
+          broken into ordered steps with visible progress. It is also the page I open every day: reminders due today,
+          steps that are a good day to start, what is coming up, and which goals have gone quiet. It can suggest dates
+          for a goal&rsquo;s steps and answer questions about a person from what I have saved. It is invite-only.
+        </text>
+      </div>
+
       <!-- Diversion overview -->
       <div id="diversion-overview" class="project-overview">
         <a class="modal-project-title" href="https://diversion.crystalprism.io/">
@@ -2395,6 +2431,18 @@
       <!-- Projects page -->
       <div id="projects-page" class="page hidden fade" inert>
         <ul id="projects-list">
+          <!-- Hubbub image and icon -->
+          <li>
+            <button type="button" class="project-listing" data-project="hubbub" data-displayed="false">
+              <img class="project-image" src="images/hubbub.png" loading="lazy" decoding="async" alt="">
+              <span class="project-overlay">
+                <span class="project-preview">
+                  <img class="project-icon" src="images/hubbub-icon.png" loading="lazy" decoding="async" alt="">
+                </span>
+              </span>
+              <span class="project-title">Hubbub</span>
+            </button>
+          </li>
           <!-- Diversion image and icon -->
           <li>
             <button type="button" class="project-listing" data-project="diversion" data-displayed="false">

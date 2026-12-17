@@ -629,6 +629,32 @@ with the counter beside it. The tour flips Streaming to Theaters and back, turns
 chip on and off, holds the first case, marks the second seen, hides the third and taps Undo, opens the
 second case's title page, then History. Delete `.next-demo` and `/tmp/diversion-demo.db` when done.
 
+### hubbub
+
+**Every person, goal and reminder is invented** (`seeds/hubbub.mjs`). Build in a COPY (`git archive`
+leaves every env file behind) and blank everything inline; with no door key the app asks no other app
+for anything.
+
+```sh
+C=$(mktemp -d /private/tmp/hubbub-demo.XXXX)
+git -C ~/Developer/hubbub archive HEAD | tar -x -C $C
+cp -cR ~/Developer/hubbub/node_modules $C/node_modules     # APFS clone, ~free
+cd $C && cat > demo.env <<EOF
+export DATABASE_URL="file:$C/demo.db" DATABASE_AUTH_TOKEN=
+export AUTH_SECRET="$(openssl rand -base64 32)" ADMIN_EMAIL=demo@crystalprism.io AUTH_TRUST_HOST=true INVITE_ONLY=
+export AUTH_GOOGLE_ID= AUTH_GOOGLE_SECRET= RING_SERVICE_SECRET= APP_URL=http://localhost:3528 RESEND_API_KEY= \
+  HUBBUB_DOOR_PRIVATE_KEY= MAC_TAILNET_HOST= ANTHROPIC_API_KEY= \
+  FLARE_URL= NEXT_PUBLIC_FLARE_URL= FLARE_KEY= \
+  NEXT_PUBLIC_FLARE_KEY=
+EOF
+source demo.env && node scripts/migrate.mjs && npm run build
+node ~/Developer/crystalprism.io/tools/tours/seeds/hubbub.mjs
+(npx next start -p 3528 & ~/.claude/hooks/dev-servers.sh track $!)
+```
+
+Keep `demo.env` sourced for `capture-tile.mjs hubbub` and `run.mjs hubbub`. The tour ticks a reminder
+and a step, so delete `demo.db` and migrate and seed again before another take or the tile.
+
 ### then
 
 ```sh

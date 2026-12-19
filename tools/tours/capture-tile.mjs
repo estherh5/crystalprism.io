@@ -23,7 +23,7 @@ import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
-import { mintRingSession, readEnvVar, RING_COOKIE_SECURE } from './lib/session.mjs';
+import { mintRingSession, readEnvVar, readAppSecret } from './lib/session.mjs';
 import { startCookieProxy } from './lib/cookie-proxy.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -284,8 +284,12 @@ const appDir = path.join(os.homedir(), cfg.dir);
 // vantage keeps its secret only in .env.production.local, so all three are tried.
 // An inline AUTH_SECRET wins over all of them: flare keeps no env file at all —
 // its demo server is started with a throwaway secret on the command line.
-const secret =
-  process.env.AUTH_SECRET ||
+// The four apps with their own cookie and secret (project A, fence the sensitive apps) never take the
+// exported AUTH_SECRET: it may hold the shared ring secret. Their secret comes from their own env file.
+const OWN_SECRET_APPS = new Set(['vitals', 'nexus', 'hubbub', 'passage']);
+const secret = OWN_SECRET_APPS.has(name)
+  ? await readAppSecret(appDir)
+  : process.env.AUTH_SECRET ||
   (await readEnvVar(path.join(appDir, '.env.local'), 'AUTH_SECRET')) ||
   (await readEnvVar(path.join(appDir, '.env'), 'AUTH_SECRET')) ||
   (await readEnvVar(path.join(appDir, '.env.production.local'), 'AUTH_SECRET'));
@@ -296,7 +300,8 @@ const cookie = await mintRingSession({
   userId: cfg.userId,
   email: cfg.email ?? 'demo@crystalprism.io',
   name: 'Demo',
-  cookieName: cfg.cookieName ?? RING_COOKIE_SECURE,
+  // Unset: mintRingSession reads the name from the app's own lib/session-cookie.ts.
+  ...(cfg.cookieName ? { cookieName: cfg.cookieName } : {}),
   extraClaims: cfg.extraClaims ?? {},
 });
 

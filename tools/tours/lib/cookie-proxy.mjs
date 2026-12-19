@@ -2,9 +2,9 @@
 //
 // Why this is needed: tours record the PRODUCTION build (`next start`), because
 // dev mode paints a Next.js dev indicator badge that would end up in the video.
-// But `next start` sets NODE_ENV=production, so sessionCookieConfig() names the
-// cookie `__Secure-crystalprism.session-token` — and browsers refuse to send a
-// `__Secure-`-prefixed cookie over plain http://localhost.
+// But `next start` sets NODE_ENV=production, so sessionCookieConfig() prefixes the
+// cookie name (`__Secure-` on the ring, `__Host-` on a fenced app) — and browsers
+// refuse to send either prefix over plain http://localhost.
 //
 // The `__Secure-` rule is a browser storage/transport rule, not a server parsing
 // rule. So we let the browser hold nothing, and this proxy adds the Cookie header

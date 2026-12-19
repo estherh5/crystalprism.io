@@ -4,7 +4,7 @@
 import path from 'node:path';
 import os from 'node:os';
 import { recordTour, beat, glideTo, glideScroll } from '../lib/record.mjs';
-import { mintRingSession } from '../lib/session.mjs';
+import { mintRingSession, readAppSecret } from '../lib/session.mjs';
 import { startCookieProxy } from '../lib/cookie-proxy.mjs';
 
 const APP_DIR = path.join(os.homedir(), 'Developer/hubbub');
@@ -14,7 +14,7 @@ const PROXY_PORT = Number(process.env.PROXY_PORT ?? 3529);
 export default async function run() {
   const now = Date.now();
   const cookie = await mintRingSession({
-    appDir: APP_DIR, secret: process.env.AUTH_SECRET, userId: 'demo@crystalprism.io',
+    appDir: APP_DIR, secret: await readAppSecret(APP_DIR), userId: 'demo@crystalprism.io',
     email: 'demo@crystalprism.io', name: 'Demo',
     extraClaims: { 'checkedAt:hubbub': now, signedInAt: now, ringCheckedAt: now },
   });

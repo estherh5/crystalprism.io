@@ -5,13 +5,13 @@
 //
 // Assumes a production build of passage is listening on APP_PORT against the
 // SEEDED DEMO FILE, served from a COPY of the repo (launchd's passage-web owns
-// ~/Developer/passage/.next). AUTH_SECRET must be exported with the same value
-// the server was started with. See README.md.
+// ~/Developer/passage/.next). The server must be started with passage's own
+// AUTH_SECRET (from its .env.local). See README.md.
 
 import path from 'node:path';
 import os from 'node:os';
 import { recordTour, beat, glideTo, glideScroll } from '../lib/record.mjs';
-import { mintRingSession } from '../lib/session.mjs';
+import { mintRingSession, readAppSecret } from '../lib/session.mjs';
 import { startCookieProxy } from '../lib/cookie-proxy.mjs';
 
 const APP_DIR = path.join(os.homedir(), 'Developer/passage');
@@ -19,8 +19,9 @@ const APP_PORT = Number(process.env.APP_PORT ?? 3330);
 const PROXY_PORT = Number(process.env.PROXY_PORT ?? 3331);
 
 export default async function run() {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret) throw new Error('export AUTH_SECRET: the demo server was started with a throwaway one');
+  // passage's own AUTH_SECRET, from its own env file: the demo server must be started with it.
+  const secret = await readAppSecret(APP_DIR);
+  if (!secret) throw new Error(`no AUTH_SECRET in ${APP_DIR}/.env.local or .env`);
 
   const now = Date.now();
   const cookie = await mintRingSession({

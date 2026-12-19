@@ -15,14 +15,62 @@
 
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const execFileAsync = promisify(execFile);
 
-/** Cookie name the crystalprism SSO ring uses under a production build. */
+/** Cookie name the crystalprism SSO ring uses under a production build. Only the
+ *  fallback now, for an app with no lib/session-cookie.ts: see resolveCookieName. */
 export const RING_COOKIE_SECURE = '__Secure-crystalprism.session-token';
 /** ...and under a dev build. */
 export const RING_COOKIE_DEV = 'crystalprism.session-token';
+
+/**
+ * The cookie name an app really uses, from its own `lib/session-cookie.ts#sessionCookieConfig`
+ * (`web/lib/` for nexus, giftme, space, vantage, glimpse). Tours record the production build, so the
+ * default environment is `NODE_ENV: 'production'`; pass 'development' for a dev server. Node
+ * imports the plain .ts file directly (types are erased; the file has no imports).
+ * Returns undefined when the app has no such file, so the caller keeps its old behavior.
+ * @param {string} appDir
+ * @param {'production'|'development'} [nodeEnv]
+ * @returns {Promise<string | undefined>}
+ */
+export async function resolveCookieName(appDir, nodeEnv = 'production') {
+  for (const rel of ['lib/session-cookie.ts', 'web/lib/session-cookie.ts']) {
+    const file = path.join(appDir, rel);
+    try {
+      await stat(file);
+    } catch {
+      continue;
+    }
+    // A child process: a fresh import every call (no module cache to go stale), and the typeless-package
+    // warning Node prints when it reparses an app's .ts as ESM stays out of the caller's output.
+    const { stdout } = await execFileAsync(process.execPath, [
+      '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
+      '--input-type=module',
+      '-e',
+      `const { sessionCookieConfig } = await import(${JSON.stringify(pathToFileURL(file).href)});
+       process.stdout.write(sessionCookieConfig({ NODE_ENV: ${JSON.stringify(nodeEnv)} }).name);`,
+    ]);
+    return stdout.trim();
+  }
+  return undefined;
+}
+
+/**
+ * First non-empty AUTH_SECRET in the app's OWN env files (`vercel env pull` writes a sensitive
+ * variable as an empty string, which must not shadow a real one further down the list).
+ * @param {string} appDir
+ */
+export async function readAppSecret(appDir) {
+  for (const f of ['.env.local', '.env', '.env.production.local']) {
+    const v = await readEnvVar(path.join(appDir, f), 'AUTH_SECRET');
+    if (v) return v;
+  }
+  return undefined;
+}
 
 /** Reads a KEY=value out of an app's env file without loading it into process.env. */
 export async function readEnvVar(envPath, key) {
@@ -58,7 +106,7 @@ process.stdout.write(token);
  * @param {string} opts.userId
  * @param {string} opts.email
  * @param {string} [opts.name]
- * @param {string} [opts.cookieName]
+ * @param {string} [opts.cookieName]  Omit it: the name then comes from the app's own session-cookie.ts.
  * @returns {Promise<{name: string, value: string}>}
  */
 export async function mintRingSession({
@@ -67,11 +115,12 @@ export async function mintRingSession({
   userId,
   email,
   name = 'Demo',
-  cookieName = RING_COOKIE_SECURE,
+  cookieName,
   extraClaims = {},
 }) {
   if (!secret) throw new Error('mintRingSession: AUTH_SECRET is required');
   if (!appDir) throw new Error('mintRingSession: appDir is required');
+  cookieName ??= (await resolveCookieName(appDir)) ?? RING_COOKIE_SECURE;
 
   const { stdout } = await execFileAsync(
     process.execPath,

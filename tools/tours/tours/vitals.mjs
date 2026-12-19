@@ -48,11 +48,6 @@ const PROXY_PORT = Number(process.env.PROXY_PORT ?? 3251);
 // NOT NULL and uniquely indexed, so a mismatch is a 404, not a fallback.
 const PATIENT = 'rosemary';
 
-// vitals is NOT on the crystalprism SSO ring — it uses Auth.js's own default
-// cookie name, and over plain http that name carries no `__Secure-` prefix
-// (verified against the running production build, not assumed).
-const COOKIE = 'authjs.session-token';
-
 export default async function run() {
   const secret = await readEnvVar(path.join(APP_DIR, '.env.local'), 'AUTH_SECRET');
 
@@ -62,7 +57,7 @@ export default async function run() {
     userId: 'demo-user-vitals',
     email: 'demo@crystalprism.io',
     name: 'Demo',
-    cookieName: COOKIE,
+    // No cookieName: mintRingSession reads it from vitals' own lib/session-cookie.ts.
     // vitals' own scripts/local-verify-proxy.mjs mints these two extra claims;
     // without them the session resolves but the admin surfaces do not.
     extraClaims: { role: 'admin', checkedAt: Date.now() },

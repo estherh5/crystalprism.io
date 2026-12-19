@@ -361,12 +361,12 @@ git -C ~/Developer/passage archive origin/main | tar -x -C $C
 cp -Rc ~/Developer/passage/node_modules $C/          # APFS clone, ~free
 node ~/Developer/crystalprism.io/tools/tours/lib/apply-migrations.mjs $C/db/migrations "file:$C/demo.db"
 (cd ~/Developer/crystalprism.io/tools/tours && DATABASE_URL="file:$C/demo.db" PASSAGE_APP_DIR=$C node seeds/passage.mjs)
-export AUTH_SECRET="$(openssl rand -base64 32)"
+export AUTH_SECRET="$(sed -n 's/^AUTH_SECRET="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' ~/Developer/passage/.env.local)"
 export DATABASE_URL="file:$C/demo.db" DATABASE_AUTH_TOKEN= ADMIN_EMAIL=demo@crystalprism.io AUTH_TRUST_HOST=true
 cd $C && npm run build && (npx next start -H 127.0.0.1 -p 3330 &)
 ```
 
-Keep `AUTH_SECRET` exported for `capture-tile.mjs passage` and `run.mjs passage`.
+The server runs with passage's own `AUTH_SECRET` (the line above reads it from `.env.local` without printing it); the tools read the same file, so nothing else needs exporting.
 The session is minted by the real checkout's `next-auth` (read-only). It
 carries `checkedAt:passage`, `signedInAt` and `ringCheckedAt`, so no session
 read calls the ring endpoint on crystalprism.io.
@@ -641,7 +641,7 @@ git -C ~/Developer/hubbub archive HEAD | tar -x -C $C
 cp -cR ~/Developer/hubbub/node_modules $C/node_modules     # APFS clone, ~free
 cd $C && cat > demo.env <<EOF
 export DATABASE_URL="file:$C/demo.db" DATABASE_AUTH_TOKEN=
-export AUTH_SECRET="$(openssl rand -base64 32)" ADMIN_EMAIL=demo@crystalprism.io AUTH_TRUST_HOST=true INVITE_ONLY=
+export AUTH_SECRET="$(sed -n 's/^AUTH_SECRET="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' ~/Developer/hubbub/.env.local)" ADMIN_EMAIL=demo@crystalprism.io AUTH_TRUST_HOST=true INVITE_ONLY=
 export AUTH_GOOGLE_ID= AUTH_GOOGLE_SECRET= RING_SERVICE_SECRET= APP_URL=http://localhost:3528 RESEND_API_KEY= \
   HUBBUB_DOOR_PRIVATE_KEY= MAC_TAILNET_HOST= ANTHROPIC_API_KEY= \
   FLARE_URL= NEXT_PUBLIC_FLARE_URL= FLARE_KEY= \

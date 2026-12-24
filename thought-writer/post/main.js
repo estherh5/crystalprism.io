@@ -154,6 +154,7 @@ function displayPost(post) {
 
   // Set page title and post title container to title of post
   document.title = post.title;
+  setCanonical(appUrl('thought-writer', 'post/?post=' + parseInt(postId, 10)));
   postTitle.textContent = post.title;
 
   // Create post content container

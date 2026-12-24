@@ -272,6 +272,8 @@ function displayPersonalInfo(info) {
   document.getElementById('user-link').href = '?username=' + encodeURIComponent(info['username']);
   document.getElementById('profile-title').textContent = info['username'];
   document.title = info['username'] + ' · Crystal Prism';
+  setCanonical(appUrl('account', '?username=' +
+    encodeURIComponent(info['username'])));
 
   /* Populate user's about me blurb, name, email address, background
   color, and icon color */

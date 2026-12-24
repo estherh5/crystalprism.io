@@ -7,6 +7,12 @@ Committed doc, not scratch. Kept current by hand as work ships.
 
 ## Shipped
 
+- **2026-12** **Every page names its canonical URL (2026-12-24).** Search Console listed 21 pages as
+  "Duplicate without user-selected canonical": `/index.html`, `?drawing=` and `?next=` variants had
+  nothing saying which URL was the real one. Fixed pages carry a static `<link rel="canonical">`;
+  posts and profiles, whose query string is the content, set it from `common.js#setCanonical` once
+  loaded. The sitemap dropped the post and profile pages with no post or user named, and
+  `/my-account/`, which redirects signed-out visitors. `tests/canonical.test.js` holds all of it.
 - **2026-10** **Whole-app critique + audit: every route keyboard-usable, every load visible, no native dialogs.** The homepage's splash facets, 27 project tiles (names now always shown) and project modal (a real dialog: focus moves in, is trapped, returns to the tile) work from the keyboard, and closed modals and inactive pages are `inert`. Every fetch-on-mount paints "Loading…" in its own slot and ends in content or a failure with Retry (`common.js` `slotLoading`/`slotFailure`/`fetchWithTimeout`); every network-bound control shows a busy label on itself (`setBusy`). All ~68 `alert`/`confirm` calls became inline errors and in-page confirms, and signed-out visitors get "Sign in to comment/post" prompts. Vicarious no longer locks under a stray backdrop, Rhythm of Life's per-load TypeErrors are gone, text contrast passes across all apps, tap targets are 44px on phones, `lang` + `<main>` on every page, no horizontal scroll, `browserstack.svg` 950KB → 6KB. — impeccable 27/40, 2026-10-28
 - **2026-10** **Sign out stays in the open menu until it lands.** The vanilla fleet kit (`fleet-menu.js` + `fleet.css`, recopied byte-identical to marian and hn-stats) gained the React kit's busy state: a row with a `busyLabel` keeps the panel open reading "Signing out…" beside a spinner, `aria-disabled`, and outside presses and scroll no longer close it mid-sign-out; a rejected action shows its `failLabel` as a `role="alert"` line. Before, the panel closed first, so the "Signing out…" row `common.js` swapped in was never seen.
 - **2026-10** **The fleet apps + account menu and footer on the homepage and all six legacy apps.**

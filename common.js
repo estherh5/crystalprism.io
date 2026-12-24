@@ -23,6 +23,18 @@ function homeUrl(path) {
     + '/' + path;
 }
 
+/* Names the one URL search engines should index for a page whose query string
+is its content (a post, a profile); every other page has a static tag */
+function setCanonical(url) {
+  var link = document.querySelector('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'canonical';
+    document.head.appendChild(link);
+  }
+  link.href = url;
+}
+
 /* Static HTML links to the legacy apps and the apex by their production URLs;
 off crystalprism.io, point them at this origin so a dev session stays local.
 Runs at load (every page includes common.js at the end of <body>), and again

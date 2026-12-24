@@ -37,18 +37,6 @@
     <priority>0.64</priority>
   </url>
   <url>
-    <loc>https://thought-writer.crystalprism.io/post/</loc>
-    <priority>0.64</priority>
-  </url>
-  <url>
-    <loc>https://account.crystalprism.io/</loc>
-    <priority>0.64</priority>
-  </url>
-  <url>
-    <loc>https://account.crystalprism.io/my-account/</loc>
-    <priority>0.64</priority>
-  </url>
-  <url>
     <loc>https://account.crystalprism.io/sign-in/</loc>
     <priority>0.64</priority>
   </url>

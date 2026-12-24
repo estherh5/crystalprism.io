@@ -10,8 +10,8 @@ existing at all, rather than filming once by hand.
 ## Why it is built this way
 
 - **Recorded against throwaway demo databases seeded with invented data.**
-  Nexus holds real private information about real people and Savor holds real
-  private data. Neither may ever appear in a public video.
+  Nexus and Savor hold real private information about real people. Neither may
+  ever appear in a public video.
   Every seed script hard-refuses to run against anything but a local `file:` URL.
 - **The production build is recorded, not `next dev`** — dev mode paints a Next
   dev-indicator badge that would end up in the video.

@@ -7,6 +7,12 @@ Committed doc, not scratch. Kept current by hand as work ships.
 
 ## Shipped
 
+- **2026-12** **Saved drawings open in the easel again (2026-12-24).** The R2 image bucket sends no
+  CORS headers, so the easel's canvas was refused every stored drawing and stayed blank with no
+  message. `canvashare.crystalprism.io/drawings/*` now proxies the bucket same-origin
+  (`_redirects`, from `build-redirects.mjs`), and the easel waits for the image itself instead of a
+  500 ms timer, so a failed one shows "Couldn't load this drawing." with Retry.
+  `tests/easel-drawing.test.js` drives the real page through both.
 - **2026-12** **Every page names its canonical URL (2026-12-24).** Search Console listed 21 pages as
   "Duplicate without user-selected canonical": `/index.html`, `?drawing=` and `?next=` variants had
   nothing saying which URL was the real one. Fixed pages carry a static `<link rel="canonical">`;

@@ -175,11 +175,10 @@ function loadDrawing() {
     })
 
     .then(function(drawing) {
-      clearSlotStatus(canvasSlot);
+      return openDrawing(drawing).then(function() { return drawing; });
+    })
 
-      // Load initial drawing with URL from server
-      assembleEasel(drawing.url, '');
-
+    .then(function(drawing) {
       // Store drawing in localStorage for offline loading
       try {
         localStorage.setItem('drawing-' + drawingId, JSON.stringify(drawing));
@@ -196,17 +195,35 @@ function loadDrawing() {
         var cached = null;
       }
 
-      if (cached) {
-        clearSlotStatus(canvasSlot);
-        assembleEasel(cached.url, '');
-        return;
-      }
+      return (cached ? openDrawing(cached) : Promise.reject())
 
-      // Otherwise the failure shows under the canvas, with Retry
-      slotFailure(canvasSlot, "Couldn't load this drawing.", loadDrawing);
-
-      return;
+        // Otherwise the failure shows under the canvas, with Retry
+        .catch(function() {
+          slotFailure(canvasSlot, "Couldn't load this drawing.", loadDrawing);
+          return;
+        });
     });
+}
+
+
+/* Set up the easel once the drawing's image has arrived; rejects if it can't
+be loaded. The image bucket sends no CORS headers, so a canvas can only read
+its files through this host's /drawings/ proxy (see _redirects) */
+function openDrawing(drawing) {
+  var src = onCrystalPrism ? '/drawings/' + drawing.url.split('/').pop() :
+    drawing.url;
+
+  return new Promise(function(resolve, reject) {
+    var image = new Image();
+    image.crossOrigin = 'Anonymous';
+    image.onload = resolve;
+    image.onerror = reject;
+    image.src = src;
+  }).then(function() {
+    clearSlotStatus(document.getElementById('canvas-slot'));
+    assembleEasel(src, '');
+    return;
+  });
 }
 
 
@@ -238,20 +255,13 @@ function assembleEasel(drawingSrc, title) {
   // Set initial drawing title to passed title
   drawingTitle.value = title;
 
-  /* Set drawing source to passed drawing source, including unique identifier
-  at the end of URL (for non-locally-stored images) to prevent CORS block */
-  if (drawingSrc.includes('https://')) {
-    initialDrawing.src = drawingSrc + '?=' + new Date().getTime();
-  } else {
-    initialDrawing.src = drawingSrc;
-  }
-
-  // Add initial drawing to HTML canvas
+  // Add initial drawing to HTML canvas as soon as it has loaded
   canvasContext = document.getElementById('canvas').getContext('2d');
-  setTimeout(function() {
+  initialDrawing.onload = function() {
     canvasContext.drawImage(initialDrawing, 0, 0);
     return;
-  }, 500);
+  };
+  initialDrawing.src = drawingSrc;
 
   // Create EaselJS stage to render to canvas
   drawingCanvas = new createjs.Stage(document.getElementById('canvas'));

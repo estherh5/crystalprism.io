@@ -55,6 +55,9 @@ https://account.crystalprism.io/user/create-account  https://account.crystalpris
 https://account.crystalprism.io/user/my-account  https://account.crystalprism.io/my-account/  301!
 https://account.crystalprism.io/user/sign-in  https://account.crystalprism.io/sign-in/  301!
 
+# The easel's canvas reads stored drawings same-origin
+https://canvashare.crystalprism.io/drawings/*  https://pub-c9b5723f298a4cf6aad261c2475fe2b4.r2.dev/canvashare/:splat  200!
+
 # Each app host serves its directory
 https://timespace.crystalprism.io/*  /timespace/:splat  200!
 https://vicarious.crystalprism.io/*  /vicarious/:splat  200!

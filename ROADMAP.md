@@ -7,6 +7,10 @@ Committed doc, not scratch. Kept current by hand as work ships.
 
 ## Shipped
 
+- **2026-12** **Vantage's demo server cleans up after itself (2026-12-25).** `tools/tours/vantage-server.sh` restores,
+  seeds, builds and serves the recording copy, and links the photo backup into `vantage/web/public/demo` only while
+  it runs. The link was a README step nobody undid from 2026-08-03: each restart of Vantage's Mac copy read the whole
+  backup on the external drive first, and `/demo/` handed the photos out without sign-in on the tailnet.
 - **2026-12** **Saved drawings open in the easel again (2026-12-24).** The R2 image bucket sends no
   CORS headers, so the easel's canvas was refused every stored drawing and stayed blank with no
   message. `canvashare.crystalprism.io/drawings/*` now proxies the bucket same-origin

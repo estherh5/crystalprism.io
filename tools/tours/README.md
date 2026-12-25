@@ -177,13 +177,13 @@ invented tiles demonstrates nothing — so the nightly dump is restored and then
 de-identified: genuine photographs and capture metadata, invented account.
 
 ```sh
-cd ~/Developer/vantage/web
-rm -f data/demo.db && sqlite3 data/demo.db < ~/blob-backups/db/vantage.sql
-ln -s ~/blob-backups/vantage/photos public/demo      # 3GB; symlink, never copy
-TURSO_DATABASE_URL="file:$(pwd)/data/demo.db" node ~/Developer/crystalprism.io/tools/tours/seeds/vantage.mjs
-TURSO_DATABASE_URL="file:$(pwd)/data/demo.db" TURSO_AUTH_TOKEN="" AUTH_TRUST_HOST=true npm run build
-TURSO_DATABASE_URL="file:$(pwd)/data/demo.db" TURSO_AUTH_TOKEN="" AUTH_TRUST_HOST=true PORT=3270 npm run start
+~/Developer/crystalprism.io/tools/tours/vantage-server.sh   # restore, seed, build, serve on :3270; Ctrl-C when done
 ```
+
+The script links the 3GB photo backup at `web/public/demo` while it runs and removes the link when it stops. Never
+make that link by hand: Next reads all of `public/` before its first answer and `/demo/` needs no sign-in, so a link
+left behind made each restart of the Mac copy walk the external drive (12 minutes on 2026-12-25) and served the
+photos to anyone on the tailnet. It builds into `.next-demo`, because the Mac copy serves `.next`.
 
 The seed repoints every `photos.displayUrl`/`thumbUrl` at a local `/demo/` path
 and asserts none are left pointing at R2, so a recording never touches

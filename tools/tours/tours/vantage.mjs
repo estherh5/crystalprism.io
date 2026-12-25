@@ -8,8 +8,8 @@
 // Nothing is fetched from Cloudflare during a recording: the seed asserts every
 // photo URL is a local /demo/ path before the build is even started.
 //
-// Assumes a production build on APP_PORT against the seeded demo DB, with
-// web/public/demo symlinked to ~/blob-backups/vantage/photos. See README.md.
+// Assumes vantage-server.sh is running: a production build on APP_PORT against the
+// seeded demo DB, with the photo backup linked at web/public/demo. See README.md.
 
 import path from 'node:path';
 import os from 'node:os';

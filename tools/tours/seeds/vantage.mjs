@@ -7,8 +7,10 @@
 // are genuine, the account around them is not.
 //
 // What changes:
-//   - photo URLs are repointed from the R2 public bucket to local /demo/ paths,
-//     so nothing is fetched from Cloudflare during a recording;
+//   - photo URLs are repointed from /p/photos/ (served from R2) to local /demo/
+//     paths, so nothing is fetched from Cloudflare during a recording;
+//   - only the archive in the tour is kept. The video is public, and another
+//     archive's name or photos can say where someone lives;
 //   - rows whose image files are missing from the backup are dropped, since a
 //     hole in the mosaic is worse than a smaller archive;
 //   - the real owner and the share invite are replaced by a single demo user;
@@ -35,6 +37,7 @@ if (!existsSync(PHOTO_ROOT)) {
 
 const db = createClient({ url });
 
+const SLUG = 'river'; // the archive tours/vantage.mjs and capture-tile.mjs open
 const USER = { id: 'demo-user-vantage', email: 'demo@crystalprism.io', name: 'Demo' };
 
 // ORDER MATTERS. `archives.ownerUserId` cascades on delete and `photos.archiveId`
@@ -58,6 +61,9 @@ await db.execute({
 });
 
 await db.execute({ sql: 'UPDATE archives SET owner_user_id = ?', args: [USER.id] });
+const other = 'SELECT id FROM archives WHERE slug != ?';
+await db.execute({ sql: `DELETE FROM photos WHERE archive_id IN (${other})`, args: [SLUG] });
+await db.execute({ sql: 'DELETE FROM archives WHERE slug != ?', args: [SLUG] });
 await db.execute({ sql: 'DELETE FROM users WHERE id != ?', args: [USER.id] });
 
 const { rows: survived } = await db.execute('SELECT COUNT(*) AS n FROM photos');
@@ -70,19 +76,27 @@ if (Number(survived[0].n) === 0) {
 // leading-slash path bypasses next.config.ts's R2-only remotePatterns, and
 // next/image accepts it because images.localPatterns lists `/demo/**`, so this
 // works on the <img> screens and the next/image ones alike.
-const { rows: photos } = await db.execute('SELECT sha256 FROM photos');
+//
+// The path under /p/photos/ is the path in the backup. Read it from the row: a photo is at
+// <sha>/ or, since archives got their own folders, at <archive id>/<sha>/.
+const PREFIX = '/p/photos/';
+const { rows: photos } = await db.execute('SELECT id, display_url, thumb_url FROM photos');
 let missing = 0;
 const updates = [];
 
-for (const { sha256 } of photos) {
-  if (!existsSync(path.join(PHOTO_ROOT, sha256, 'display.jpg'))) {
+for (const { id, display_url: display, thumb_url: thumb } of photos) {
+  for (const u of [display, thumb]) {
+    if (!u?.startsWith(PREFIX)) throw new Error(`photo ${id} has an address this seed does not know: ${u}`);
+  }
+  const [d, th] = [display, thumb].map((u) => u.slice(PREFIX.length));
+  if (!existsSync(path.join(PHOTO_ROOT, d)) || !existsSync(path.join(PHOTO_ROOT, th))) {
     missing++;
-    updates.push({ sql: 'DELETE FROM photos WHERE sha256 = ?', args: [sha256] });
+    updates.push({ sql: 'DELETE FROM photos WHERE id = ?', args: [id] });
     continue;
   }
   updates.push({
-    sql: 'UPDATE photos SET display_url = ?, thumb_url = ? WHERE sha256 = ?',
-    args: [`/demo/${sha256}/display.jpg`, `/demo/${sha256}/thumb.jpg`, sha256],
+    sql: 'UPDATE photos SET display_url = ?, thumb_url = ? WHERE id = ?',
+    args: [`/demo/${d}`, `/demo/${th}`, id],
   });
 }
 
@@ -95,7 +109,7 @@ const { rows: left } = await db.execute(
   'SELECT COUNT(*) AS n, MIN(year) AS y0, MAX(year) AS y1 FROM photos',
 );
 const { rows: stragglers } = await db.execute(
-  "SELECT COUNT(*) AS n FROM photos WHERE display_url NOT LIKE '/demo/%'",
+  "SELECT COUNT(*) AS n FROM photos WHERE display_url NOT LIKE '/demo/%' OR thumb_url NOT LIKE '/demo/%'",
 );
 if (Number(stragglers[0].n) !== 0) {
   throw new Error(`${stragglers[0].n} photo rows still point off-box — recording would hit R2`);

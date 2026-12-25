@@ -187,7 +187,8 @@ photos to anyone on the tailnet. It builds into `.next-demo`, because the Mac co
 
 The seed repoints every `photos.displayUrl`/`thumbUrl` at a local `/demo/` path
 and asserts none are left pointing at R2, so a recording never touches
-Cloudflare. `web/public/demo` and `web/data/` are gitignored.
+Cloudflare. `web/public/demo` and `web/data/` are gitignored. It keeps only The River, the
+archive in the tour: the video is public, and another archive's name can say where someone lives.
 
 **Delete order is load-bearing.** `archives.ownerUserId` cascades and
 `photos.archiveId` cascades in turn, so clearing `users` first silently destroys

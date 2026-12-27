@@ -302,5 +302,13 @@
     "icon": "https://crystalprism.io/images/robey-icon.png",
     "tagline": "A control panel for a desk robot companion.",
     "status": "hidden"
+  },
+  {
+    "key": "natick",
+    "name": "Natick",
+    "url": "https://natick.crystalprism.io/",
+    "icon": "https://crystalprism.io/images/natick-icon.png",
+    "tagline": "Finds the crossword clue you half remember.",
+    "status": "hidden"
   }
 ]

@@ -25,6 +25,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { mintRingSession, readEnvVar, readAppSecret } from './lib/session.mjs';
 import { startCookieProxy } from './lib/cookie-proxy.mjs';
+import { SEED, shelf } from './tours/gotem.mjs';
 
 const execFileAsync = promisify(execFile);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -271,6 +272,13 @@ const APPS = {
     extraClaims: { 'checkedAt:hubbub': Date.now(), signedInAt: Date.now(), ringCheckedAt: Date.now() },
     cssWidth: 1100,
   },
+  gotem: {
+    // Anyone can play, so nobody is signed in; the shelf is the browser's own (see the gotem block in README.md).
+    signedOut: true, appPort: 3971, proxyPort: 3971, route: `/?seed=${SEED}`, wait: '.drop[aria-disabled="false"]',
+    initScript: shelf,
+    launch: { channel: 'chrome', args: ['--use-angle=metal'] }, // the heap is drawn with WebGL
+    cssWidth: 1100,
+  },
 };
 
 const name = process.argv[2];
@@ -280,44 +288,48 @@ if (!cfg) {
   process.exit(1);
 }
 
-const appDir = path.join(os.homedir(), cfg.dir);
-// vantage keeps its secret only in .env.production.local, so all three are tried.
-// An inline AUTH_SECRET wins over all of them: flare keeps no env file at all —
-// its demo server is started with a throwaway secret on the command line.
-// The four apps with their own cookie and secret (project A, fence the sensitive apps) never take the
-// exported AUTH_SECRET: it may hold the shared ring secret. Their secret comes from their own env file.
-const OWN_SECRET_APPS = new Set(['vitals', 'nexus', 'hubbub', 'passage']);
-const secret = OWN_SECRET_APPS.has(name)
-  ? await readAppSecret(appDir)
-  : process.env.AUTH_SECRET ||
-  (await readEnvVar(path.join(appDir, '.env.local'), 'AUTH_SECRET')) ||
-  (await readEnvVar(path.join(appDir, '.env'), 'AUTH_SECRET')) ||
-  (await readEnvVar(path.join(appDir, '.env.production.local'), 'AUTH_SECRET'));
-
-const cookie = await mintRingSession({
-  appDir,
-  secret,
-  userId: cfg.userId,
-  email: cfg.email ?? 'demo@crystalprism.io',
-  name: 'Demo',
-  // Unset: mintRingSession reads the name from the app's own lib/session-cookie.ts.
-  ...(cfg.cookieName ? { cookieName: cfg.cookieName } : {}),
-  extraClaims: cfg.extraClaims ?? {},
-});
-
-const proxy = await startCookieProxy({
+// An app anyone can open signed out needs no session and no proxy: its proxyPort is its own port.
+const cookie = cfg.signedOut ? null : await mint();
+const proxy = cookie && await startCookieProxy({
   listenPort: cfg.proxyPort,
   targetPort: cfg.appPort,
   cookieName: cookie.name,
   cookieValue: cookie.value,
 });
 
+async function mint() {
+  const appDir = path.join(os.homedir(), cfg.dir);
+  // vantage keeps its secret only in .env.production.local, so all three are tried.
+  // An inline AUTH_SECRET wins over all of them: flare keeps no env file at all —
+  // its demo server is started with a throwaway secret on the command line.
+  // The four apps with their own cookie and secret (project A, fence the sensitive apps) never take the
+  // exported AUTH_SECRET: it may hold the shared ring secret. Their secret comes from their own env file.
+  const OWN_SECRET_APPS = new Set(['vitals', 'nexus', 'hubbub', 'passage']);
+  const secret = OWN_SECRET_APPS.has(name)
+    ? await readAppSecret(appDir)
+    : process.env.AUTH_SECRET ||
+    (await readEnvVar(path.join(appDir, '.env.local'), 'AUTH_SECRET')) ||
+    (await readEnvVar(path.join(appDir, '.env'), 'AUTH_SECRET')) ||
+    (await readEnvVar(path.join(appDir, '.env.production.local'), 'AUTH_SECRET'));
+
+  return mintRingSession({
+    appDir,
+    secret,
+    userId: cfg.userId,
+    email: cfg.email ?? 'demo@crystalprism.io',
+    name: 'Demo',
+    // Unset: mintRingSession reads the name from the app's own lib/session-cookie.ts.
+    ...(cfg.cookieName ? { cookieName: cfg.cookieName } : {}),
+    extraClaims: cfg.extraClaims ?? {},
+  });
+}
+
 // Lay out at cssWidth, but always land 1374 physical pixels wide: the scale
 // factor takes up the slack, so a narrower layout costs nothing in sharpness.
 const cssWidth = cfg.cssWidth ?? CAPTURE_W;
 const cssHeight = Math.round(cssWidth * (TILE_H / TILE_W));
 
-const browser = await chromium.launch({ args: ['--hide-scrollbars'] });
+const browser = await chromium.launch({ ...cfg.launch, args: ['--hide-scrollbars', ...(cfg.launch?.args ?? [])] });
 const context = await browser.newContext({
   viewport: { width: cssWidth, height: cssHeight },
   deviceScaleFactor: CAPTURE_W / cssWidth,
@@ -352,7 +364,7 @@ if (cfg.hover) {
 await page.screenshot({ path: raw });
 
 await browser.close();
-await proxy.close();
+await proxy?.close();
 
 const out = path.join(IMAGES, `${name}.png`);
 await execFileAsync('ffmpeg', ['-y', '-i', raw, '-vf', `scale=${TILE_W}:${TILE_H}:flags=lanczos`, out]);

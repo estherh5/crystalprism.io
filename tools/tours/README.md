@@ -656,6 +656,27 @@ node ~/Developer/crystalprism.io/tools/tours/seeds/hubbub.mjs
 Keep `demo.env` sourced for `capture-tile.mjs hubbub` and `run.mjs hubbub`. The tour ticks a reminder
 and a step, so delete `demo.db` and migrate and seed again before another take or the tile.
 
+### gotem
+
+Anyone can play, so nobody signs in and no database is seeded: the shelf is the browser's own, with four
+invented wins (`shelf` in `tours/gotem.mjs`). `/?seed=N` fixes the heap; `SEED` and `AIM` there are a drop
+that wins on it by the real physics. Nothing is scripted, so change them together, and after any change to
+the app's physics or charms find a new pair with `node seeds/gotem.mjs`, which plays the same machine without
+a browser. A take in which nothing comes out throws; record again.
+
+```sh
+C=$(mktemp -d /private/tmp/gotem-demo.XXXX)
+git -C ~/Developer/gotem archive HEAD | tar -x -C $C
+cp -cR ~/Developer/gotem/node_modules $C/node_modules     # APFS clone, ~free
+cd $C && export DATABASE_URL="file:$C/demo.db" DATABASE_AUTH_TOKEN= AUTH_SECRET=invented-for-the-demo AUTH_TRUST_HOST=true \
+  ADMIN_EMAIL=demo@crystalprism.io FLARE_URL= NEXT_PUBLIC_FLARE_URL= FLARE_KEY= NEXT_PUBLIC_FLARE_KEY=
+node scripts/migrate.mjs && npm run build
+(npx next start -p 3971 & ~/.claude/hooks/dev-servers.sh track $!)
+```
+
+Then `capture-tile.mjs gotem` and `run.mjs gotem`. Both use the installed Chrome on the Mac's own GPU,
+since the heap is drawn with WebGL.
+
 ### then
 
 ```sh

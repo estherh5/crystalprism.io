@@ -38,6 +38,43 @@
     <div id="project-modal-body" class="modal-body">
       <button type="button" id="project-close" class="close hidden" aria-label="Close">&times;</button>
 
+      <!-- Got'Em overview -->
+      <div id="gotem-overview" class="project-overview">
+        <a class="modal-project-title" href="https://gotem.crystalprism.io/">
+          <img class="project-icon-large" src="images/gotem-icon.png" loading="lazy" decoding="async" alt="">
+          <h2>Got&rsquo;Em</h2>
+        </a>
+        <!-- Got'Em repo -->
+        <a class="github-repo" href="https://github.com/estherh5/gotem/tree/main/" rel="noopener noreferrer"
+          target="_blank">
+          <i class="small-icon fab fa-github"></i>
+          <text>GitHub Repository: Dec 2026 - Present</text>
+        </a>
+        <!-- Got'Em skills -->
+        <div class="project-skills">
+          <div class="skill"><i class="small-icon devicon-typescript-plain"></i><text class="text-small">&nbsp;TypeScript</text></div>
+          <div class="skill"><i class="small-icon fab fa-react"></i><text class="text-small">&nbsp;React</text></div>
+          <div class="skill"><i class="small-icon fas fa-server"></i><text class="text-small">&nbsp;Next.js</text></div>
+          <div class="skill"><i class="small-icon fas fa-cube"></i><text class="text-small">&nbsp;Three.js</text></div>
+          <div class="skill"><i class="small-icon fas fa-magnet"></i><text class="text-small">&nbsp;Rapier physics</text></div>
+          <div class="skill"><i class="small-icon fas fa-database"></i><text class="text-small">&nbsp;Turso (libSQL)</text></div>
+          <div class="skill"><i class="small-icon fab fa-css3"></i><text class="text-small">&nbsp;CSS</text></div>
+          <div class="skill"><i class="small-icon fab fa-html5"></i><text class="text-small">&nbsp;HTML5</text></div>
+        </div>
+        <!-- Got'Em video -->
+        <div class="video-container" data-project="gotem">
+          <video id="gotem-video" type="video/mp4" preload="none" data-project="gotem"></video>
+          <i id="gotem-control" class="fas fa-play"></i>
+        </div>
+        <!-- Got'Em description -->
+        <text>
+          <a href="https://gotem.crystalprism.io/">Got&rsquo;Em</a> is a tiny claw machine, after a toy I had as a
+          child. Turn one knob to move the claw left and right, the other to move it back and front, then drop it. Every
+          grab is simulated with real physics and nothing is decided ahead of time, so most tries miss. There are 16
+          charms to find, and what you pull out stays on your shelf. Anyone can play, no account needed.
+        </text>
+      </div>
+
       <!-- Hubbub overview -->
       <div id="hubbub-overview" class="project-overview">
         <a class="modal-project-title" href="https://hubbub.crystalprism.io/">
@@ -2432,6 +2469,18 @@
       <!-- Projects page -->
       <div id="projects-page" class="page hidden fade" inert>
         <ul id="projects-list">
+          <!-- Got'Em image and icon -->
+          <li>
+            <button type="button" class="project-listing" data-project="gotem" data-displayed="false">
+              <img class="project-image" src="images/gotem.png" loading="lazy" decoding="async" alt="">
+              <span class="project-overlay">
+                <span class="project-preview">
+                  <img class="project-icon" src="images/gotem-icon.png" loading="lazy" decoding="async" alt="">
+                </span>
+              </span>
+              <span class="project-title">Got&rsquo;Em</span>
+            </button>
+          </li>
           <!-- Hubbub image and icon -->
           <li>
             <button type="button" class="project-listing" data-project="hubbub" data-displayed="false">

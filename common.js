@@ -166,7 +166,7 @@ var FLEET_FALLBACK = [
   ['toile', 'Toile'], ['yayday', 'Yayday'], ['aerie', 'Aerie'], ['tastebuds', 'Taste Buds'],
   ['palette', 'Palette'], ['latent', 'Latent'], ['reference', 'Reference'],
   ['pigeonhole', 'Pigeonhole'], ['diversion', 'Diversion'],
-  ['hubbub', 'Hubbub'],
+  ['hubbub', 'Hubbub'], ['gotem', 'Got\'Em'],
   ['timespace', 'Timespace'],
   ['shapes-in-rain', 'Shapes In Rain'], ['rhythm-of-life', 'Rhythm of Life'],
   ['canvashare', 'CanvaShare'], ['thought-writer', 'Thought Writer'],

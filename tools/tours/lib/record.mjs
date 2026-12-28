@@ -75,6 +75,8 @@ export async function glideScroll(page, distance, { steps = 26, pause = 22 } = {
  *   aspect ratio at 16:9 or ffmpeg letterboxes the result.
  * @param {string} [opts.initScript]  Extra script run before any page script, e.g. to
  *                                  pin a per-viewer choice kept in localStorage.
+ * @param {{channel?: string, args?: string[]}} [opts.launch]  Another browser build and extra flags, e.g. the
+ *                                  installed Chrome on the Mac's own GPU for a page drawn with WebGL.
  * @param {(page: import('playwright').Page) => Promise<void>} opts.tour
  */
 export async function recordTour({
@@ -84,6 +86,7 @@ export async function recordTour({
   colorScheme = 'dark',
   viewport = { width: WIDTH, height: HEIGHT },
   initScript,
+  launch = {},
   tour,
 }) {
   await mkdir(RAW_DIR, { recursive: true });
@@ -96,7 +99,8 @@ export async function recordTour({
   const cursorSource = await readFile(path.join(HERE, 'cursor.js'), 'utf8');
 
   const browser = await chromium.launch({
-    args: ['--hide-scrollbars', '--force-device-scale-factor=1'],
+    ...launch,
+    args: ['--hide-scrollbars', '--force-device-scale-factor=1', ...(launch.args ?? [])],
   });
 
   const context = await browser.newContext({

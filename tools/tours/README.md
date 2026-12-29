@@ -491,8 +491,8 @@ source demo.env && node scripts/migrate.mjs && npm run build
 ```
 
 Keep `demo.env` sourced for `capture-tile.mjs palette` and `run.mjs palette`: the session is
-minted with its `AUTH_SECRET` by the real checkout's `next-auth` (read-only), carrying all three of
-palette's claims. The seed encrypts an invented OpenAI key under the demo
+minted with its `AUTH_SECRET` by the real checkout's `next-auth` (read-only), under Palette's own cookie
+name, with a receipt and the stamps that keep auth from being asked. The seed encrypts an invented OpenAI key under the demo
 `USER_API_KEY_ENCRYPTION_KEY` so the wall's setup panel is done and stays out of the frame.
 
 A client-side click on the Saved tab landed back on the Wall in the demo build (2026-11-08), while

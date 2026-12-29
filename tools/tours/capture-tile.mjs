@@ -215,11 +215,15 @@ const APPS = {
   palette: {
     // Minting runs against the real checkout's next-auth (read-only); the SERVER runs
     // from a copy (see the palette block in README.md), so a demo build never lands in
-    // ~/Developer/palette/.next. On the SSO ring: the default ring cookie applies, and
-    // ADMIN_EMAIL must equal demo@crystalprism.io. All three claims keep session reads local.
+    // ~/Developer/palette/.next. Palette's own session cookie (its lib/session-cookie.ts), and
+    // ADMIN_EMAIL must equal demo@crystalprism.io. A session needs a receipt; the stamps keep
+    // reads local, so auth is never asked about this one.
     dir: 'Developer/palette', appPort: 3488, proxyPort: 3489,
     userId: 'demo@crystalprism.io', route: '/', wait: '.pcard img',
-    extraClaims: { 'checkedAt:palette': Date.now(), signedInAt: Date.now(), ringCheckedAt: Date.now() },
+    extraClaims: {
+      'checkedAt:palette': Date.now(), signedInAt: Date.now(), receipt: 'tour',
+      ssoCheckedAt: Date.now(), ssoConfirmedAt: Date.now(),
+    },
     cssWidth: 1100,
   },
   latent: {

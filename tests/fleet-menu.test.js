@@ -220,9 +220,44 @@ test('a rejected busyLabel row keeps the menu open with its failLabel alert and 
   await page.click('text=Sign out');
   assert.strictEqual(await page.evaluate(() => window.signedOut), 2);
   assert.strictEqual(await page.$('[role="alert"]'), null);
+  await page.evaluate(() => window.fail(new Error('offline')));
+  await page.waitForSelector('[role="alert"]');
   await page.keyboard.press('Escape');
   await open(page);
   assert.strictEqual(await page.$('[role="alert"]'), null);
+  await page.close();
+});
+
+test('Escape and the trigger wait while a busyLabel row runs, so its failure still shows', async () => {
+  const page = await mountBusy();
+  await page.click('text=Sign out');
+  await page.keyboard.press('Escape');
+  assert.ok(await page.$('.fleet-panel'), 'Escape');
+  await page.$eval('.fleet-trigger', (t) => t.click());
+  assert.ok(await page.$('.fleet-panel'), 'trigger');
+  await page.evaluate(() => window.fail(new Error('offline')));
+  await page.waitForSelector('.fleet-panel [role="alert"]');
+  await page.keyboard.press('Escape');
+  assert.strictEqual(await page.$('.fleet-panel'), null);
+  await page.close();
+});
+
+test('an unseen status line, there from the start, reads the busyLabel while the row runs', async () => {
+  const page = await mountBusy();
+  const says = () => page.$eval('.fleet-panel > [role="status"]', (s) => s.textContent);
+  assert.strictEqual(await says(), '');
+  const box = await page.$eval('[role="status"]', (s) => { window.line = s; return [s.offsetWidth, s.offsetHeight, getComputedStyle(s).clipPath]; });
+  assert.deepStrictEqual(box, [1, 1, 'inset(50%)']);
+  await page.click('text=Sign out');
+  assert.strictEqual(await says(), 'Signing out…');
+  // The app list landing mid-action repaints the panel around the same line
+  await page.evaluate((apps) => window.menu.setApps(apps), APPS);
+  assert.ok(await page.evaluate(() => window.line.isConnected && window.line === document.querySelector('.fleet-panel').lastChild));
+  assert.strictEqual(await says(), 'Signing out…');
+  await page.evaluate(() => window.fail(new Error('offline')));
+  await page.waitForSelector('.fleet-panel [role="alert"]');
+  assert.strictEqual(await says(), '');
+  assert.strictEqual((await rowTexts(page))[0], 'Sign out');
   await page.close();
 });
 

@@ -5,6 +5,8 @@
   var FOCUSABLE = "a[href],button:not([disabled])";
   var SVG = "http://www.w3.org/2000/svg";
   var panelCount = 0;
+  // Read by a screen reader, seen by nobody
+  var UNSEEN = "position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
 
   function isApp(o) {
     if (!o || typeof o !== "object") return false;
@@ -76,6 +78,7 @@
     var trigger = el("button", opts.triggerClass ? "fleet-trigger " + opts.triggerClass : "fleet-trigger");
     var scrim = null;
     var panel = null;
+    var status = null;
     var pos = {};
     // A busyLabel row's action in flight, and the failLabel left by a rejected one
     var busy = false;
@@ -95,8 +98,9 @@
       trigger.setAttribute("aria-label", who() ? "Apps and account, " + who() : user ? "Apps and account" : "Apps and sign in");
     }
 
+    // Everything but the status line, which stays put: a live region added with its text is often not read
     function fillPanel() {
-      while (panel.firstChild) panel.removeChild(panel.firstChild);
+      while (panel.firstChild !== status) panel.removeChild(panel.firstChild);
       if (user || rows.length) {
         var account = el("div", "fleet-account");
         if (who()) account.appendChild(el("p", "fleet-email", who()));
@@ -117,7 +121,7 @@
           account.appendChild(node);
           if (row.busyLabel) paintBusy(row, node);
         });
-        panel.appendChild(account);
+        panel.insertBefore(account, status);
       }
       var list = el("ul", "fleet-apps");
       apps.forEach(function (app) {
@@ -137,23 +141,29 @@
         li.appendChild(a);
         list.appendChild(li);
       });
-      panel.appendChild(list);
+      panel.insertBefore(list, status);
     }
 
     // The row stays and reads its busyLabel until the action lands; a redirect replaces the
-    // page, a resolve closes the menu, a rejection keeps it open with failLabel as an alert
+    // page, a resolve closes the menu, a rejection keeps it open with failLabel as an alert.
+    // Nothing the person does closes it meanwhile, or that alert would have nowhere to show
     function run(row, node) {
       if (busy) return;
       busy = true;
       failed = null;
       paintBusy(row, node);
+      status.textContent = row.busyLabel;
       new Promise(function (resolve) { resolve(row.onSelect && row.onSelect()); }).then(function () {
         busy = false;
         hide(true);
       }, function () {
         busy = false;
         failed = row.failLabel || null;
-        if (node.parentNode) paintBusy(row, node);
+        status.textContent = "";
+        if (!panel) return;
+        // setApps or setUser may have replaced the row since it was pressed
+        if (panel.contains(node)) paintBusy(row, node);
+        else fillPanel();
       });
     }
 
@@ -180,7 +190,10 @@
     }
 
     function onKey(e) {
-      if (e.key === "Escape") return hide(true);
+      if (e.key === "Escape") {
+        if (!busy) hide(true);
+        return;
+      }
       if (e.key !== "Tab" || !panel) return;
       var items = panel.querySelectorAll(FOCUSABLE);
       var first = items[0];
@@ -215,6 +228,10 @@
       panel.setAttribute("aria-modal", "true");
       panel.setAttribute("aria-label", "Crystal Prism apps and account");
       for (var k in pos) panel.style[k] = pos[k] + "px";
+      status = el("p");
+      status.setAttribute("role", "status");
+      status.style.cssText = UNSEEN;
+      panel.appendChild(status);
       fillPanel();
       document.body.appendChild(scrim);
       document.body.appendChild(panel);
@@ -244,6 +261,7 @@
     }
 
     trigger.addEventListener("click", function () {
+      if (busy) return;
       if (panel) hide(false);
       else show();
     });

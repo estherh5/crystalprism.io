@@ -101,43 +101,27 @@ test('Sign Out POSTs the logout from the menu, then confirms it', async () => {
   await page.close();
 });
 
-test('a network error keeps the visitor signed in and warns them', async () => {
-  const { page, s } = await signOut('abort');
-  assert.strictEqual(s.failed, 'block');
-  assert.strictEqual(s.signedOut, 'none');
-  assert.strictEqual(s.menu, 'signed-in');
-  // Stays put so the warning is read, rather than bouncing to My Account
-  assert.strictEqual(s.path, '/user/sign-in/');
-  await page.close();
-});
-
-test('a server error keeps the visitor signed in and warns them', async () => {
-  const { page, s } = await signOut(500);
-  assert.strictEqual(s.failed, 'block');
-  assert.strictEqual(s.menu, 'signed-in');
-  assert.strictEqual(s.path, '/user/sign-in/');
-  await page.close();
-});
-
-test('a stalled logout is abandoned and reported as failed', async () => {
-  const { page, s } = await signOut('hang');
-  assert.strictEqual(s.failed, 'block');
-  assert.strictEqual(s.menu, 'signed-in');
-  await page.close();
-});
-
-test('Sign Out on the failure banner tries again', async () => {
-  const { page, calls } = await signOut([500, 200]);
-  await page.waitForFunction(() => document.getElementById('header')?.dataset.session === 'signed-in');
-  await Promise.all([page.waitForURL('**/user/sign-in/?signed-out'), menuSignOut(page)]);
-  // Same URL, so wait for the reloaded page's banner rather than the URL
-  await page.waitForFunction(() => getComputedStyle(document.getElementById('logout')).display === 'block');
-  const s = await state(page);
-  assert.strictEqual(calls.filter((c) => c === 'POST /logout').length, 2);
-  assert.strictEqual(s.failed, 'none');
-  assert.strictEqual(s.menu, 'signed-out');
-  await page.close();
-});
+for (const [name, answer] of [['a network error', 'abort'], ['a server error', 500], ['a stalled request', 'hang']]) {
+  test(`${name} on Sign Out stays on the page, says so in the menu, and can be retried`, async () => {
+    const { page, calls } = await openPage(SITE + '/canvashare/', { logout: [answer, 200] });
+    await page.waitForFunction(() => document.getElementById('header')?.dataset.session === 'signed-in');
+    await page.evaluate(() => localStorage.setItem('username', 'esther'));
+    await menuSignOut(page);
+    await page.waitForSelector('.fleet-panel [role="alert"]');
+    assert.deepStrictEqual(await page.evaluate(() => [
+      document.querySelector('.fleet-panel [role="alert"]').textContent,
+      location.pathname, document.getElementById('header').dataset.session,
+      localStorage.getItem('username'), document.body.style.cursor,
+    ]), ['Couldn’t sign out. Check your connection and try again.', '/canvashare/', 'signed-in', 'esther', '']);
+    await Promise.all([page.waitForURL('**/user/sign-in/?signed-out'),
+      page.click('.fleet-account button.fleet-row:has-text("Sign out")')]);
+    const s = await state(page);
+    assert.strictEqual(calls.filter((c) => c === 'POST /logout').length, 2);
+    assert.strictEqual(s.signedOut, 'block');
+    assert.strictEqual(s.failed, 'none');
+    await page.close();
+  });
+}
 
 // Logout CSRF: any site can link or redirect a visitor to these URLs
 for (const query of ['?request=logout', '?signed-out', '?request=logout&signed-out']) {

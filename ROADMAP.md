@@ -7,6 +7,9 @@ Committed doc, not scratch. Kept current by hand as work ships.
 
 ## Shipped
 
+- **2026-12** **A failed Sign out stays on the page (2026-12-29).** When the server doesn't confirm it
+  (offline, an error, or a 4s stall), the menu stays open with "Couldn’t sign out. Check your connection and
+  try again." and Sign out ready to press, instead of leaving for Sign In to be told there. Same in hn-stats.
 - **2026-12** **Vantage's demo server cleans up after itself (2026-12-25).** `tools/tours/vantage-server.sh` restores,
   seeds, builds and serves the recording copy, and links the photo backup into `vantage/web/public/demo` only while
   it runs. The link was a README step nobody undid from 2026-08-03: each restart of Vantage's Mac copy read the whole

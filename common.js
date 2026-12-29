@@ -500,7 +500,9 @@ function showSignedIn(username) {
       { label: 'Profile',
         href: appUrl('account', '?username=' + encodeURIComponent(username)) },
       { label: 'Settings', href: appUrl('account', 'my-account/') },
-      { label: 'Sign out', busyLabel: 'Signing out…', onSelect: signOut }
+      { label: 'Sign out', busyLabel: 'Signing out…',
+        failLabel: 'Couldn’t sign out. Check your connection and try again.',
+        onSelect: signOut }
     ]);
   }
   return;
@@ -664,8 +666,9 @@ function requestLogout() {
 
 
 /* The menu's Sign Out: a POST from this page, so no link anywhere can sign a
-visitor out. Ask the server to end the session, then show the Sign In page,
-which reads the outcome from the session check itself */
+visitor out. Ask the server to end the session, then show the Sign In page.
+If the server never confirmed it, stay here and reject, so the menu shows its
+failLabel and Sign Out can be pressed again */
 function signOut() {
   if (signingOut) {
     return;
@@ -673,7 +676,12 @@ function signOut() {
   signingOut = true;
   document.body.style.cursor = 'progress';
 
-  return requestLogout().then(function() {
+  return requestLogout().then(function(ended) {
+    if (!ended) {
+      signingOut = false;
+      document.body.style.cursor = '';
+      throw new Error('Sign-out failed');
+    }
     window.location = appUrl('account', 'sign-in/?signed-out');
   });
 }

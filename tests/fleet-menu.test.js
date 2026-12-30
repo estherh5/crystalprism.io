@@ -162,11 +162,17 @@ test('clicking the trigger spot again closes it (the scrim takes the click)', as
   await page.close();
 });
 
-test('scroll and resize close the panel', async () => {
+test('the person scrolling (wheel, touch, key) and a resize close the panel; a scroll nobody made does not', async () => {
   const page = await mount(base);
-  await open(page);
-  await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
-  assert.strictEqual(await page.$('.fleet-panel'), null);
+  const scroll = () => page.evaluate(() => window.dispatchEvent(new Event('scroll')));
+  for (const byHand of ['wheel', 'touchmove', 'keydown']) {
+    await open(page);
+    await scroll();
+    assert.ok(await page.$('.fleet-panel'), 'before ' + byHand);
+    await page.dispatchEvent('body', byHand);
+    await scroll();
+    assert.strictEqual(await page.$('.fleet-panel'), null, byHand);
+  }
   await open(page);
   await page.evaluate(() => window.dispatchEvent(new Event('resize')));
   assert.strictEqual(await page.$('.fleet-panel'), null);

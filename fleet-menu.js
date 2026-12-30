@@ -83,6 +83,8 @@
     // A busyLabel row's action in flight, and the failLabel left by a rejected one
     var busy = false;
     var failed = null;
+    // The person has turned a wheel, dragged a finger or pressed a key since the menu opened
+    var byHand = false;
     trigger.type = "button";
     trigger.setAttribute("aria-expanded", "false");
     container.appendChild(trigger);
@@ -194,7 +196,8 @@
         if (!busy) hide(true);
         return;
       }
-      if (e.key !== "Tab" || !panel) return;
+      if (e.key !== "Tab") return onHand();
+      if (!panel) return;
       var items = panel.querySelectorAll(FOCUSABLE);
       var first = items[0];
       var last = items[items.length - 1];
@@ -210,6 +213,12 @@
 
     function onResize() { if (!busy) hide(false); }
 
+    // A scroll closes the menu only after a wheel, a finger or a key: a reload puts the old
+    // position back when its late content arrives, which can be after the menu was opened.
+    // (A drag of the page's scrollbar is a press outside, which closes it already)
+    function onHand() { byHand = true; }
+    function onScroll() { if (byHand) onResize(); }
+
     function show() {
       var r = trigger.getBoundingClientRect();
       // clientWidth/Height, not innerWidth/Height: a fixed panel's offsets are
@@ -220,6 +229,7 @@
         ? { bottom: vh - r.top + 8, left: Math.max(16, r.left), maxBlockSize: Math.max(160, Math.min(640, r.top - 24)) }
         : { top: r.bottom + 8, right: Math.max(16, vw - r.right), maxBlockSize: Math.max(160, Math.min(640, vh - r.bottom - 24)) };
       failed = null;
+      byHand = false;
       scrim = el("div", "fleet-scrim");
       scrim.setAttribute("aria-hidden", "true");
       panel = el("div", "fleet-panel");
@@ -242,7 +252,9 @@
       document.addEventListener("keydown", onKey);
       document.addEventListener("pointerdown", onDown);
       window.addEventListener("resize", onResize);
-      window.addEventListener("scroll", onResize, { passive: true });
+      window.addEventListener("wheel", onHand, { passive: true });
+      window.addEventListener("touchmove", onHand, { passive: true });
+      window.addEventListener("scroll", onScroll, { passive: true });
     }
 
     function hide(refocus) {
@@ -250,7 +262,9 @@
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("scroll", onResize);
+      window.removeEventListener("wheel", onHand);
+      window.removeEventListener("touchmove", onHand);
+      window.removeEventListener("scroll", onScroll);
       if (scrim.parentNode) scrim.parentNode.removeChild(scrim);
       if (panel.parentNode) panel.parentNode.removeChild(panel);
       scrim = null;
